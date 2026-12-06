@@ -32,14 +32,14 @@
 <section class="hero"><h1>VIZITAT NË <span>TAIF</span> 🌹</h1><p>Histori • GPS • Hartë • Auto Reading në 5 gjuhë</p></section>
 <div class="heroGrid"><div class="gpsBox"><div><b>📍 ÇFARË KA AFËR MEJE?</b><p id="gpsStatus">Aktivizo GPS për të parë vendet më të afërta.</p></div><button class="goldBtn" onclick="gps()">AKTIVIZO GPS</button></div><div class="banner"></div></div>
 <main id="cards" class="cards"></main>
-<div class="bottomInfo"><div class="info"><b>📖 HISTORIKU</b>Çdo vend hap historikun e vet në pesë gjuhë.</div><div class="info"><b>▶ AUTO READING</b>Paragrafët ecin automatikisht dhe pjesa aktuale ndriçohet.</div><div class="info"><b>📍 GPS & HARTA</b>Distanca llogaritet nga pozicioni yt dhe harta hap destinacionin.</div></div>
+<div class="bottomInfo"><div class="info"><b>📖 HISTORIKU</b>Çdo vend hap historikun e vet në pesë gjuhë.</div><div class="info"><b>▶ AUTO READING</b>Lexim me zërin e pajisjes, kur ka zë për gjuhën e zgjedhur.</div><div class="info"><b>📍 GPS & HARTA</b>Distanca llogaritet nga pozicioni yt dhe harta hap destinacionin.</div></div>
 </div>
 
 <div id="modal" class="modal" onclick="if(event.target===this)closeModal()"><div class="sheet">
 <div class="sheetPic"><img id="mImg"><button class="close" onclick="closeModal()">×</button></div>
 <div class="sheetBody"><h2 id="mTitle"></h2><div id="mNear" class="near"></div>
 <div class="langrow" id="langs"></div>
-<div class="reader"><button onclick="startReading()">▶ Auto Reading</button><button onclick="prevP()">⏮</button><button onclick="nextP()">⏭</button><button class="stop" onclick="stopReading()">⏹ Ndale</button><div class="progress"><div id="bar" class="bar"></div></div></div>
+<div class="reader"><button onclick="startReading()">▶ Auto Reading</button><button onclick="prevP()">⏮</button><button onclick="nextP()">⏭</button><button id="readerPause" onclick="pauseReading()">⏸ Pauzë</button><button class="stop" onclick="stopReading()">⏹ Ndale</button><div class="progress"><div id="bar" class="bar"></div></div></div>
 <div id="paras" class="paras"></div>
 <div class="sourceNote">ℹ️ Për lokacionet që njihen vetëm nga tradita, teksti e dallon qartë traditën nga faktet e dokumentuara. Auto Reading këtu është lexim vizual me kalim dhe ndriçim automatik të paragrafëve.</div>
 </div></div></div>
@@ -53,7 +53,7 @@ function renderCards(){
  const root=document.getElementById("cards");root.innerHTML="";
  places.forEach((p,i)=>{
   let d=userPos?nice(hav(userPos.lat,userPos.lng,p.lat,p.lng)):"Aktivizo GPS";
-  root.insertAdjacentHTML("beforeend",`<article class="card"><div class="pic"><div class="fb">${p.icon}</div><img src="${p.img}" loading="lazy" onerror="this.style.display='none'"><span class="n">${i+1}</span></div><div class="cb"><h2>${p.title[lang]}</h2><div class="dist">📍 ${d}</div><div class="actions"><button onclick="openPlace('${p.id}')">📖 HISTORIKU</button><a target="_blank" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.map)}">HAPE NË HARTË</a></div></div></article>`);
+  root.insertAdjacentHTML("beforeend",`<article class="card"><div class="pic"><div class="fb">${p.icon}</div><img src="${p.img}" loading="lazy" onerror="this.style.display='none'"><span class="n">${i+1}</span></div><div class="cb"><h2>${p.title[lang]}</h2><div class="dist">📍 ${d}</div><div class="actions"><button data-place="${p.id}" onclick="openPlace(this.dataset.place)">📖 HISTORIKU</button><a target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.gpsVerified ? p.lat+','+p.lng : p.map)}">HAPE NË HARTË</a></div></div></article>`);
  });
 }
 function setGlobalLang(l){lang=l;renderCards();if(current)openPlace(current.id,l)}
@@ -63,8 +63,27 @@ function renderLangs(){let r=document.getElementById("langs");r.innerHTML="";Obj
 function changeLang(l){stopReading();lang=l;document.getElementById("globalLang").value=l;idx=0;document.getElementById("mTitle").textContent=current.title[l];renderLangs();renderText();renderCards()}
 function renderText(){let r=document.getElementById("paras");r.replaceChildren(...current.text[lang].map((x,i)=>{const p=document.createElement("p");p.dataset.i=i;const match=x.match(/https:\/\/[^\s]+/);if(match){p.append(document.createTextNode(x.slice(0,match.index)));const a=document.createElement("a");a.href=match[0];a.textContent="Hap burimin";a.target="_blank";a.rel="noopener noreferrer";p.append(a)}else p.textContent=x;return p}));updateHighlight(false)}
 function updateHighlight(scroll=true){let ps=[...document.querySelectorAll("#paras p")];ps.forEach((p,i)=>p.classList.toggle("active",i===idx));document.getElementById("bar").style.width=((idx+1)/ps.length*100)+"%";if(scroll&&ps[idx])ps[idx].scrollIntoView({behavior:"smooth",block:"center"})}
-function startReading(){stopReading();idx=0;updateHighlight();timer=setInterval(()=>{let n=current.text[lang].length;if(idx<n-1){idx++;updateHighlight()}else stopReading()},5200)}
-function stopReading(){if(timer)clearInterval(timer);timer=null}
+
+let readingGeneration=0, readingPaused=false;
+function readerStatus(message){let el=document.getElementById('readerStatus');if(!el){el=document.createElement('p');el.id='readerStatus';el.setAttribute('role','status');el.setAttribute('aria-live','polite');el.style.cssText='width:100%;margin:4px 0;font-size:13px';document.querySelector('.reader').append(el)}el.textContent=message}
+function startReading(){
+ stopReading();if(!current)return;
+ if(!('speechSynthesis' in window)||!('SpeechSynthesisUtterance' in window)){readerStatus('Leximi me zë nuk mbështetet nga ky shfletues. Teksti mbetet i disponueshëm.');return}
+ const voices=speechSynthesis.getVoices();const voice=voices.find(v=>v.lang.toLowerCase().split('-')[0]===lang);
+ if(!voice){readerStatus('Nuk u gjet zë për gjuhën e zgjedhur. Aktivizo një zë '+lang+' në cilësimet e pajisjes ose provo një gjuhë tjetër.');return}
+ const generation=readingGeneration;
+ const paragraphs=current.text[lang];
+ function speakParagraph(){if(generation!==readingGeneration||idx>=paragraphs.length)return;updateHighlight();const utterance=new SpeechSynthesisUtterance(paragraphs[idx].split('https:')[0]);utterance.lang=voice.lang;utterance.voice=voice;utterance.rate=0.9;
+ utterance.onend=()=>{if(generation!==readingGeneration)return;if(idx+1<paragraphs.length){idx++;speakParagraph()}else readerStatus('Leximi përfundoi.')};
+ utterance.onerror=e=>{if(generation===readingGeneration&&e.error!=='canceled'&&e.error!=='interrupted')readerStatus('Leximi u ndërpre: '+e.error)};
+ speechSynthesis.speak(utterance);readerStatus('Duke lexuar me zë: '+voice.name)}
+ speakParagraph()
+}
+function stopReading(){readingGeneration++;readingPaused=false;if(timer)clearInterval(timer);timer=null;if('speechSynthesis' in window)speechSynthesis.cancel();const b=document.getElementById('readerPause');if(b)b.textContent='⏸ Pauzë'}
+function pauseReading(){if(!('speechSynthesis' in window)||!speechSynthesis.speaking)return;readingPaused=!readingPaused;if(readingPaused)speechSynthesis.pause();else speechSynthesis.resume();document.getElementById('readerPause').textContent=readingPaused?'▶ Vazhdo':'⏸ Pauzë';readerStatus(readingPaused?'Leximi në pauzë.':'Duke lexuar me zë…')}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopReading()});
+window.addEventListener('pagehide',stopReading);
+
 function nextP(){stopReading();if(current&&idx<current.text[lang].length-1)idx++;updateHighlight()}
 function prevP(){stopReading();if(idx>0)idx--;updateHighlight()}
 function hav(a,b,c,d){let R=6371,x=(c-a)*Math.PI/180,y=(d-b)*Math.PI/180,z=Math.sin(x/2)**2+Math.cos(a*Math.PI/180)*Math.cos(c*Math.PI/180)*Math.sin(y/2)**2;return 2*R*Math.atan2(Math.sqrt(z),Math.sqrt(1-z))}
