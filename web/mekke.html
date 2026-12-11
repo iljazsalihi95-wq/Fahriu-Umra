@@ -33,7 +33,17 @@
 </style><style id="netlify-back-style">
 .netlifyBack{position:fixed;right:12px;bottom:16px;z-index:9998;text-decoration:none;background:#061813;color:#f0d57c;border:1px solid #b89136;border-radius:999px;padding:10px 13px;font:700 12px Arial;box-shadow:0 5px 18px #0006}
 </style>
-</head>
+<style>
+#visitInfo{font-size:16px;line-height:1.55;color:#175546;overflow-wrap:anywhere}
+#visitInfo a{color:inherit;text-decoration:underline}
+#visitInfo details{background:#fffcf2;color:#123e34;border-radius:15px;margin:12px 0;padding:14px}
+#visitInfo summary{font-weight:bold;cursor:pointer}
+#visitInfo p{color:#14382e;background:none;line-height:1.65}
+#visitInfo [dir=rtl]{font-family:serif;line-height:1.8!important}
+#visitInfo figure{margin:12px 0}#visitInfo img{width:100%;border-radius:12px}
+#visitInfo figcaption,#visitInfo small{font-size:13px}
+.sheetPic #mImg{object-fit:contain;background:#06281e}
+</style></head>
 <body>
 <div id="lock" class="lock">
   <div class="lockCard">
@@ -57,13 +67,14 @@
 
 <div id="modal" class="modal" onclick="if(event.target===this)closeModal()"><div class="sheet">
 <div class="sheetPic"><img id="mImg"><button class="close" onclick="closeModal()">×</button></div>
-<div class="sheetBody"><h2 id="mTitle"></h2><div id="mNear" class="near"></div>
+<div class="sheetBody"><h2 id="mTitle"></h2><div id="mNear" class="near"></div><div id="visitInfo"></div>
 <div class="langrow" id="langs"></div>
 <div class="reader"><button onclick="startReading()">▶ Auto Reading</button><button onclick="prevP()">⏮</button><button onclick="nextP()">⏭</button><button id="readerPause" onclick="pauseReading()">⏸ Pauzë</button><button class="stop" onclick="stopReading()">⏹ Ndale</button><div class="progress"><div id="bar" class="bar"></div></div></div>
 <div id="paras" class="paras"></div>
 <div class="sourceNote">ℹ️ Për vendet ku identifikimi modern nuk është plotësisht i sigurt, teksti e dallon qartë traditën nga ngjarja historike e vërtetuar. Fotografitë ngarkohen nga burime publike të Wikimedia Commons; nëse një imazh nuk ngarkohet, faqja vazhdon të funksionojë.</div>
 </div></div></div>
 
+<script src="mekke-vizita.js"></script>
 <script>
 const PASSWORD="Mekke";
 function unlock(){
@@ -81,19 +92,46 @@ const places=[{"id":"haram","title":{"sq":"Mesxhidul-Haram dhe Qabja","de":"Al-H
 const flags={sq:"🇦🇱 Shqip",de:"🇩🇪 Deutsch",en:"🇬🇧 English",tr:"🇹🇷 Türkçe",bs:"🇧🇦 Bosanski"};
 let lang="sq", current=null, idx=0, timer=null, userPos=null;
 
+
+function showVisitInfo(){
+ const root=document.getElementById('visitInfo'), item=window.ftVisits?.[current.id];
+ root.replaceChildren();
+ if(!item)return;
+ const photo=document.getElementById('mImg');
+ photo.style.display=current.img?'block':'none';
+ photo.alt=current.title[lang]||current.title.sq;
+ if(current.id!=='grave'){
+   const label=document.createElement('small'); label.textContent=item.caption+' ';
+   if(item.src){const a=document.createElement('a');a.textContent='Burimi';a.href=item.src;a.target='_blank';a.rel='noopener noreferrer';label.append(a)}
+   root.append(label)
+ }
+ if(item.extra&&lang==='sq'){
+  const d=document.createElement('details'),summary=document.createElement('summary');
+  summary.textContent=current.id==='grave'?'Si jepet selami?':current.id==='faqir'?'Hurmat e Medinës':current.id==='rawdah'?'Minberi dhe shtyllat':'Çfarë them dhe çfarë bëj këtu?';
+  d.append(summary);d.insertAdjacentHTML('beforeend',item.extra);
+  for(const a of d.querySelectorAll('a')){a.target='_blank';a.rel='noopener noreferrer'}
+  d.open=current.id==='grave';root.append(d)
+ }
+}
+for(const place of places){
+ const item=window.ftVisits?.[place.id];if(!item)continue;
+ if(place.id!=='grave'){place.img=item.img;place.photoCaption=''}
+ place.text.sq.splice(1,0,item.story,item.ref)
+}
+
 function renderCards(){
  const root=document.getElementById("cards");root.innerHTML="";
  places.forEach((p,i)=>{
   let d=userPos?nice(hav(userPos.lat,userPos.lng,p.lat,p.lng)):"Aktivizo GPS";
-  root.insertAdjacentHTML("beforeend",`<article class="card"><div class="pic"><div class="fb">🕌</div><img src="${p.img}" loading="lazy" onerror="this.style.display='none'"><span class="n">${i+1}</span></div><div class="cb"><h2>${p.title[lang]}</h2><div class="dist">📍 ${d}</div><div class="actions"><button data-place="${p.id}" onclick="openPlace(this.dataset.place)">📖 HISTORIKU</button><a target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.gpsVerified ? p.lat+','+p.lng : p.map)}">HAPE NË HARTË</a></div></div></article>`);
+  root.insertAdjacentHTML("beforeend",`<article class="card"><div class="pic"><div class="fb">🕌</div><img ${p.img?'src="'+p.img+'"':'hidden'} loading="lazy" onerror="this.style.display='none'"><span class="n">${i+1}</span></div><div class="cb"><h2>${p.title[lang]}</h2><div class="dist">📍 ${d}</div><div class="actions"><button data-place="${p.id}" onclick="openPlace(this.dataset.place)">📖 HISTORIKU</button><a target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.gpsVerified ? p.lat+','+p.lng : p.map)}">HAPE NË HARTË</a></div></div></article>`);
  });
 }
 function setGlobalLang(l){lang=l;renderCards();if(current)openPlace(current.id,l)}
-function openPlace(id,l){stopReading();current=places.find(x=>x.id===id);if(l)lang=l;idx=0;document.getElementById("mImg").src=current.img;document.getElementById("mTitle").textContent=current.title[lang];document.getElementById("mNear").textContent="📍 "+(userPos?nice(hav(userPos.lat,userPos.lng,current.lat,current.lng)):"Aktivizo GPS për distancën");renderLangs();renderText();document.getElementById("modal").classList.add("open");document.body.style.overflow="hidden"}
+function openPlace(id,l){stopReading();current=places.find(x=>x.id===id);if(l)lang=l;idx=0;if(current.img)document.getElementById("mImg").src=current.img;else document.getElementById("mImg").removeAttribute("src");document.getElementById("mTitle").textContent=current.title[lang];document.getElementById("mNear").textContent="📍 "+(userPos?nice(hav(userPos.lat,userPos.lng,current.lat,current.lng)):"Aktivizo GPS për distancën");renderLangs();renderText();document.getElementById("modal").classList.add("open");document.getElementById("modal").scrollTop=0;document.querySelector(".sheet")?.scrollTo(0,0);document.body.style.overflow="hidden"}
 function closeModal(){stopReading();document.getElementById("modal").classList.remove("open");document.body.style.overflow=""}
 function renderLangs(){let r=document.getElementById("langs");r.innerHTML="";Object.keys(flags).forEach(k=>r.insertAdjacentHTML("beforeend",`<button class="${k===lang?'active':''}" onclick="changeLang('${k}')">${flags[k]}</button>`))}
 function changeLang(l){stopReading();lang=l;document.getElementById("globalLang").value=l;idx=0;document.getElementById("mTitle").textContent=current.title[l];renderLangs();renderText();renderCards()}
-function renderText(){let r=document.getElementById("paras");r.replaceChildren(...current.text[lang].map((x,i)=>{const p=document.createElement("p");p.dataset.i=i;const match=x.match(/https:\/\/[^\s]+/);if(match){p.append(document.createTextNode(x.slice(0,match.index)));const a=document.createElement("a");a.href=match[0];a.textContent="Hap burimin";a.target="_blank";a.rel="noopener noreferrer";p.append(a)}else p.textContent=x;return p}));updateHighlight(false)}
+function renderText(){showVisitInfo();let r=document.getElementById("paras");r.replaceChildren(...current.text[lang].map((x,i)=>{const p=document.createElement("p");p.dataset.i=i;const match=x.match(/https:\/\/[^\s]+/);if(match){p.append(document.createTextNode(x.slice(0,match.index)));const a=document.createElement("a");a.href=match[0];a.textContent="Hap burimin";a.target="_blank";a.rel="noopener noreferrer";p.append(a)}else p.textContent=x;return p}));updateHighlight(false)}
 function updateHighlight(scroll=true){let ps=[...document.querySelectorAll("#paras p")];ps.forEach((p,i)=>p.classList.toggle("active",i===idx));document.getElementById("bar").style.width=((idx+1)/ps.length*100)+"%";if(scroll&&ps[idx])ps[idx].scrollIntoView({behavior:"smooth",block:"center"})}
 
 let readingGeneration=0, readingPaused=false;
