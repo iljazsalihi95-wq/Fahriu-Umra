@@ -66,7 +66,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradi
 <a class='chatEntry' href="chat.html"><strong>💬 Chati i grupit</strong><span>Bisedo dhe dërgo mesazhe zanore</span><span>Tekst dhe audio · Ruajtje edhe pa internet</span></a><a class="chatEntry" href="vizitat-historike.html"><strong>Vizitat dhe GPS</strong><span>Histori, orientim dhe largësia nga vendndodhja jote</span></a>
 </section>
 
-<main class="main">
+<main class="main"><section class="statusCard" id="ftJourney" style="margin:12px auto"><div class="statusHead"><small>25.12.2026 – 07.01.2027</small><strong id="ftSaudi">Ora në Mekë dhe Medinë</strong></div><div class="statusBody"><div id="ftUpdate" role="status">Po kontrollohen njoftimet…</div><div id="ftNews" style="text-align:left;overflow-wrap:anywhere"></div><button id="ftReload" type="button" style="border:0;border-radius:20px;padding:12px 19px;background:#07513e;color:white">Rifresko</button></div></section>
 
 <div class="sectionTitle">GRUPI AKTUAL</div>
 <section class="statusCard">
@@ -245,6 +245,34 @@ function select(rows){return rows.filter(x=>norm(x.Publiko)==='true'&&norm(x.Pak
 function draw(a,notice){el('rosterNames').replaceChildren();el('rosterTeamNames').replaceChildren();const seen=new Set();let count=0,team=0;for(const x of a||[]){if(!x.name||seen.has(norm(x.name)))continue;seen.add(norm(x.name));const li=document.createElement('li');li.textContent=x.name;if(norm(x.role)==='umregji'){el('rosterNames').append(li);count++}else{el('rosterTeamNames').append(li);team++}}el('rosterTeam').hidden=!team;el('rosterStatus').textContent=(count?count+' umregji · ':'')+notice}
 try{let a=JSON.parse(localStorage.getItem(key)||'null');if(Array.isArray(a))saved=a}catch{}draw(saved,saved?'Lista e fundit e ruajtur.':'Lista zyrtare nuk është ngarkuar ende.');
 async function sync(){if(!navigator.onLine)return;try{const r=await fetch(api,{cache:'no-store'});if(!r.ok)throw Error();const j=await r.json();if(!j.ok||!Array.isArray(j.data))throw Error();if(j.data.length&&!j.data.some(x=>'Paketa'in x&&'Statusi'in x&&'Roli'in x))throw Error('Mungojnë fushat e grupit');saved=select(j.data);try{localStorage.setItem(key,JSON.stringify(saved))}catch{}draw(saved,saved.length?'Lista zyrtare e grupit.':'Nuk ka umregji të publikuar për këtë grup.')}catch{draw(saved,saved?'Pa lidhje · lista e ruajtur.':'Lista e grupit nuk u verifikua.')}}sync();addEventListener('online',sync);
+})();
+</script><script>
+(()=>{
+ const by=id=>document.getElementById(id),key='ft_shared_events_v1',tz='Asia/Riyadh';
+ const clock=()=>{by('ftSaudi').textContent='Mekë · Medinë  '+new Date().toLocaleString('sq-AL',{timeZone:tz,weekday:'short',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false})};
+ clock();setInterval(clock,30000);
+ let saved;
+ try{saved=JSON.parse(localStorage.getItem(key))}catch{}
+ function show(fresh){
+ const area=by('ftNews');area.replaceChildren();
+ const a=Array.isArray(saved?.items)?saved.items:[];
+ by('ftUpdate').textContent=(fresh?'Njoftimet e grupit':'Nuk u morën përditësime')+(saved?.at?' · '+(fresh?'':'kopja e ruajtur më ')+new Date(saved.at).toLocaleString('sq-AL',{timeZone:tz,day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})+' sipas Mekës':'');
+ if(!a.length){area.textContent=fresh?'Nuk ka njoftime të publikuara.':'Nuk ka njoftime të ruajtura në këtë pajisje.';return}
+ for(const row of a){let d=document.createElement('details'),s=document.createElement('summary'),p=document.createElement('p');s.textContent=[row.date,row.time,row.title].filter(Boolean).join(' · ');p.textContent=[row.text,row.place].filter(Boolean).join(' — ');d.append(s,p);area.append(d)}
+ }
+ async function refresh(){
+ if(by('ftReload').disabled)return;
+ by('ftReload').disabled=true;
+ const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),14000);
+ try{
+ const r=await fetch("https://script.google.com/macros/s/AKfycbxglgvt0uiZki_xGZ009fWPD-wtDnIQPELNgcyr9bQ-kih68_fUYiYu5Bjs5MhqVgI0/exec?action=notices",{signal:ctrl.signal,credentials:'omit',cache:'no-store'});if(!r.ok)throw Error();
+ const result=await r.json();if(!result.ok||!Array.isArray(result.data))throw Error();
+ const items=result.data.filter(x=>x&&typeof x==='object').map(x=>({title:x.Titulli||x.title||x.Njoftimi,text:x.Teksti||x.text||x.Mesazhi||x.message,place:x.Vendi||x.place||x.Vendtakimi,date:x.Data||x.date,time:x.Ora||x.time})).filter(x=>x.title||x.text);
+ if(result.data.length&&!items.length)throw Error();
+ saved={items:items.slice(0,8),at:Date.now()};try{localStorage.setItem(key,JSON.stringify(saved))}catch{}show(true)
+ }catch{show(false)}finally{clearTimeout(timer);by('ftReload').disabled=false}
+ }
+ by('ftReload').onclick=refresh;window.addEventListener('online',refresh);window.addEventListener('offline',()=>show(false));setInterval(()=>{if(!document.hidden&&navigator.onLine)refresh()},120000);show(false);if(navigator.onLine)refresh()
 })();
 </script></body>
 </html>

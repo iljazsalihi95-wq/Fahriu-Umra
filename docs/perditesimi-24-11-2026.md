@@ -6,7 +6,7 @@ Burimi i plotë i faqes ekzistuese ruhet në `integrations/netlify/`; i njëjti 
 - Backend Apps Script: `integrations/apps-script/chat-audio.gs` zëvendëson funksionet e chatit; `chat_audio` shtohet te doPost. Ruajtja me pjesë në Chat_Audio përdor lejet ekzistuese të Sheets, pa dosje audio publike. API lejon lexim vetëm për grupin e anëtarit të miratuar.
 - Udhëzuesi real me22 hapa ruan fotografitë/progresin dhe shton dua me burime e numëruesit.
 - Vizitat origjinale të tri qyteteve ruhen. Faqja e re e GPS shton9 vende, kërkim, largësi ajrore, renditje dhe navigim me kërkesë të përdoruesit. Vendndodhja nuk dërgohet në serverin e grupit.
-- Lista publike lexon Umregjitë nga API dhe ruhet offline. Simer Halili u shtua në Sheet si personi24; emrat nuk janë hardcoded në burim.
+- Lista publike lexon Umregjitë nga API dhe ruhet offline. Emrat përditësohen nga tabela burimore.
 - Njoftimet lexojnë burimin real. Njoftimet e shfletuesit funksionojnë gjatë hapjes së faqes; Web Push për aplikacion të mbyllur kërkon konfigurim tjetër. AppCreator ka kanalin e vet ekzistues të njoftimeve.
 
 Kontrolle: sintaksa e skripteve; teste të chatit offline dhe ack; izolimi i grupeve/approval/idempotency/validimi audio në backend; numëruesit;22 hapa; filtrat e vizitave; mapimi i njoftimeve. Mikrofoni/GPS/WebView kërkojnë provë në telefon real.
