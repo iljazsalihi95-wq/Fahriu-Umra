@@ -1,4 +1,4 @@
-const CACHE='fahriu-travel-umre-guide-v12';
+const CACHE='fahriu-travel-umre-guide-v13';
 const CORE=['./udhezime-umre.html','./mekke-vizita.js','./medine-vizita.js','./taif-vizita.js','./beder.html','./komunikim.html','./','./index.html','./offline.js','./udhezuesi-umres.html','./vizitat-historike.html','./chat.html','./chat.css','./chat.js','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png','./icons/apple-touch-icon.png','./vizitat.html','./medine.html','./mekke.html','./taif.html','./udhezuesi.html','./bileta-lira.html','./nusuk.html','./programi-live.html','./dua-dhiker.html','./momente-umra.html','./grupi-ardhshem.html','./ekipi-organizues.html','./njoftime.html'];
 const PDF='./Umre_me_meny_Kopje_rezerve.pdf';
 const PATHS=[...CORE,PDF].map(p=>new URL(p,self.location.href).pathname);
