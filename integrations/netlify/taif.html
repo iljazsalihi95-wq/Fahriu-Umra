@@ -35,13 +35,31 @@
 #visitInfo figure{margin:12px 0}#visitInfo img{width:100%;border-radius:12px}
 #visitInfo figcaption,#visitInfo small{font-size:13px}
 .sheetPic #mImg{object-fit:contain;background:#06281e}
+</style><style>.ftguide {--ft-text:#12382d;--ft-accent:#0d503e;--ft-line:#d8c68f;--ft-paper:#fffaf0;color:var(--ft-text);font:16px/1.53 system-ui,Arial,sans-serif;direction:ltr}
+.ftguide *{box-sizing:border-box}
+.ftguide h2,.ftguide h3{margin:.5em 0 .28em;color:var(--ft-accent);line-height:1.18}
+.ftguide h2{font-size:clamp(23px,5vw,32px)}.ftguide h3{font-size:18px}
+.ftguide p,.ftguide li{margin:.48em 0;color:inherit;background:none;padding:0}
+.ftguide a{color:#0a6148;text-decoration:underline;text-underline-offset:.14em}
+.ftguide .dua,.ftguide .route{margin:.75em 0;padding:.6em .8em;border-inline-start:3px solid #a87c2a;background:#f4efe2;border-radius:4px 10px 10px 4px;break-inside:avoid}
+.ftguide .arabic{display:block;text-align:right;font-family:"Noto Naskh Arabic","Noto Sans Arabic","Geeza Pro",serif;font-size:1.35em;line-height:1.78;font-weight:600;unicode-bidi:isolate}
+.ftguide .pron{font-weight:650}.ftguide .ref{margin-top:.85em;font-size:.81em}
+.ftguide .niyet{width:100%;border-collapse:collapse;font-size:.91em}.ftguide .niyet th,.ftguide .niyet td{border-bottom:1px solid var(--ft-line);padding:.38em .34em;text-align:left}.ftguide .niyet th:first-child{width:31%}.ftguide .niyet .arabic{text-align:left}
+.ftguide ol{margin:.5em 0;padding-inline-start:1.45em}
+.ftguide .chapter-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:7px;margin:10px 0}
+.ftguide .chapter-links a,.ftguide .chapter-links button{font:inherit;text-align:left;color:#164635;padding:9px 10px;background:#fff;border:1px solid var(--ft-line);border-radius:8px;cursor:pointer;text-decoration:none}
+.ftguide.ft-notice{margin:12px auto;width:calc(100% - 24px);max-width:820px;background:var(--ft-paper);padding:14px;border:1px solid var(--ft-line);border-radius:14px}
+.ftguide.ft-notice details{margin:.6em 0;padding:.55em .7em;border:1px solid var(--ft-line);border-radius:10px;background:#fff}
+.ftguide.ft-notice summary{color:#164635;font-weight:700;cursor:pointer}
+.ftguide .chapter,.ftguide section{scroll-margin:20px}
+.ftguide .chapter+.chapter{margin-top:1em}
 </style></head>
 <body><div class="app">
 <div class="top"><div class="brand">🕋 FAHRIU TRAVEL<small>UDHËTIMI YT DREJT UMRES</small></div>
 <select id="globalLang" class="lang" onchange="setGlobalLang(this.value)"><option value="sq">🇦🇱 Shqip</option><option value="de">🇩🇪 Deutsch</option><option value="en">🇬🇧 English</option><option value="tr">🇹🇷 Türkçe</option><option value="bs">🇧🇦 Bosanski</option></select></div>
 <section class="hero"><h1>VIZITAT NË <span>TAIF</span> 🌹</h1><p>Histori • GPS • Hartë • Auto Reading në 5 gjuhë</p></section>
 <div class="heroGrid"><div class="gpsBox"><div><b>📍 ÇFARË KA AFËR MEJE?</b><p id="gpsStatus">Aktivizo GPS për të parë vendet më të afërta.</p></div><button class="goldBtn" onclick="gps()">AKTIVIZO GPS</button></div><div class="banner"></div></div>
-<main id="cards" class="cards"></main>
+<aside class="ftguide ft-notice"><p><a href="Umre_me_meny_Kopje_rezerve.pdf" download>Ruaj udhëzuesin dhe vizitat në PDF</a></p></aside><main id="cards" class="cards"></main>
 <div class="bottomInfo"><div class="info"><b>📖 HISTORIKU</b>Çdo vend hap historikun e vet në pesë gjuhë.</div><div class="info"><b>▶ AUTO READING</b>Lexim me zërin e pajisjes, kur ka zë për gjuhën e zgjedhur.</div><div class="info"><b>📍 GPS & HARTA</b>Distanca llogaritet nga pozicioni yt dhe harta hap destinacionin.</div></div>
 </div>
 
@@ -61,9 +79,21 @@ const flags={sq:"🇦🇱 Shqip",de:"🇩🇪 Deutsch",en:"🇬🇧 English",tr:
 let lang="sq", current=null, idx=0, timer=null, userPos=null;
 
 
+const detailedVisit = {"utbah": "<p>Pas refuzimit në Taif, Pejgamberi ﷺ shpresoi se nga pasardhësit e banorëve do të dilnin njerëz që adhurojnë Allahun. Ky mësim mbështetet te Buhariu 3231. Identifikimi i kopshtit ku u ndal dhe hollësitë për takimin me Addasin vijnë nga sira.</p>", "addas": "<p>Sira rrëfen se Addasi, një i krishterë nga Ninive, i ofroi rrush Pejgamberit ﷺ dhe bisedoi me të për Junusin a.s. Ndërtesa e sotme shënon vendin që ruan tradita vendore.</p>", "banisaad": "<p>Benu Sa’di lidhet me vitet e hershme të Pejgamberit ﷺ pranë mëndeshës Halime es-Sa’dijje. Peizazhi i zonës ndihmon të shpjegosh traditën e familjeve mekase që i dërgonin fëmijët për t’u rritur një kohë në fshat.</p>", "shaqq": "<p>Muslimi 162c përcjell ngjarjen e hapjes së kraharorit në fëmijëri. Lidhja e ngjarjes me një gur apo ndërtesë të veçantë në terrenin e sotëm mbetet traditë vendore.</p>", "roses": "<p>Në fermat e Taifit trëndafilat mblidhen dhe përpunohen për ujë trëndafili e vaj. Vizita lidhet me bujqësinë dhe mjeshtërinë vendore. Gjatë ihramit shmang përdorimin e parfumit.</p>", "balad": "<p>Qendra e vjetër e Taifit ruan rrugica, tregje dhe arkitekturë të Hixhazit. Ndalesa ndihmon për të dalluar qytetin historik që përmendet në sirë nga ndërtesat e mëvonshme që shohim sot.</p>", "okaz": "<p>Ukadhi ishte treg sezonal ku fiset e Arabisë bënin tregti dhe dëgjonin poezi e ligjërime. Në vend mund të shpjegosh si përhapeshin lajmet dhe fjalimet para krijimit të qyteteve moderne.</p>", "kalada": "<p>Fshati me ndërtesa guri pasqyron mënyrën e jetesës në zonat malore të Taifit. Vëzhgo si shtëpitë, tarracat dhe shtigjet përshtaten me terrenin.</p>"};
 function showVisitInfo(){
  const root=document.getElementById('visitInfo'), item=window.ftVisits?.[current.id];
  root.replaceChildren();
+ if(lang==='sq' && detailedVisit[current.id]){
+   const detail=document.createElement('div');
+   detail.className='ftguide';
+   detail.innerHTML=detailedVisit[current.id];
+   const cemeteryLink=detail.querySelector('[data-open-baqi]');
+   if(cemeteryLink){
+     cemeteryLink.addEventListener('click',event=>{event.preventDefault();openPlace('baqi','sq')});
+   }
+   root.append(detail);
+ }
+
  
  const references = {"utbah": "<p>Hadithi i Aishes rrëfen pikëllimin dhe takimin me melekun e maleve në rrugë. Për kopshtin përdor edhe rrëfimin historik të Ibn Hibbanit. Këto episode nuk ndodhën të gjitha në një pikë.</p><ul><li style=\"margin:9px 0\"><a target=\"_blank\" rel=\"noopener noreferrer\" href=\"https://sunnah.com/bukhari:3231\">Buhariu 3231</a></li><li style=\"margin:9px 0\"><a target=\"_blank\" rel=\"noopener noreferrer\" href=\"https://islamweb.net/ar/library/content/1079/21/%D9%81%D8%B4%D9%88-%D8%B0%D9%83%D8%B1-%D8%A7%D9%84%D8%A5%D8%B3%D9%84%D8%A7%D9%85-%D8%A8%D9%85%D9%83%D8%A9\">Ibn Hibbani · Eth-Thikat</a></li></ul>", "addas": "<p>Ibn Hishami tregon si biseda kaloi nga prejardhja e Addasit te Junusi a.s. Përmend Ninivën si vendlindje të Addasit në rrëfimin e sires. Hollësitë e rrushit nuk janë teksti i hadithit të Aishes.</p><ul><li style=\"margin:9px 0\"><a target=\"_blank\" rel=\"noopener noreferrer\" href=\"https://sunnah.com/bukhari:3231\">Buhariu 3231</a></li><li style=\"margin:9px 0\"><a target=\"_blank\" rel=\"noopener noreferrer\" href=\"https://www.islamweb.net/amp/ar/library/content/58/493/\">Ibn Hishami · Sira</a></li></ul>", "banisaad": "<p>Në kapitullin për Halimen, Ibn Hishami përcjell rrëfimin e saj për udhëtimin me gratë e Benu Sa’dit drejt Mekës. Kjo dëshmon lidhjen familjare pa identifikuar një ndërtesë të sotme.</p><ul><li style=\"margin:9px 0\"><a target=\"_blank\" rel=\"noopener noreferrer\" href=\"https://www.islamweb.net/amp/ar/library/content/58/190/%D9%86%D8%B3%D8%A8-%D8%AD%D9%84%D9%8A%D9%85%D8%A9-%D9%88%D9%86%D8%B3%D8%A8-%D8%A7%D9%84%D9%86%D8%A8%D9%8A-%D9%85%D9%86-%D8%A7%D9%84%D8%B1%D8%B6%D8%A7%D8%B9%D8%A9\">Ibn Hishami · Sira</a></li></ul>", "shaqq": "<p>Enesi përshkruan ngjarjen gjatë lojës me fëmijët dhe përmend gjurmën që pa. Për rrethanat e familjes së qumështit lexo edhe Ibn Hishamin. Hadithi nuk jep koordinata.</p><ul><li style=\"margin:9px 0\"><a target=\"_blank\" rel=\"noopener noreferrer\" href=\"https://sunnah.com/muslim:162c\">Muslimi 162c</a></li><li style=\"margin:9px 0\"><a target=\"_blank\" rel=\"noopener noreferrer\" href=\"https://www.islamweb.net/amp/ar/library/content/58/190/%D9%86%D8%B3%D8%A8-%D8%AD%D9%84%D9%8A%D9%85%D8%A9-%D9%88%D9%86%D8%B3%D8%A8-%D8%A7%D9%84%D9%86%D8%A8%D9%8A-%D9%85%D9%86-%D8%A7%D9%84%D8%B1%D8%B6%D8%A7%D8%B9%D8%A9\">Ibn Hishami · Sira</a></li></ul>", "roses": "<p>Në vitin 2024 UNESCO përfshiu traditat e trëndafilit të Taifit në listën e trashëgimisë kulturore jomateriale. Shpjego si kalon puna nga kopshti te distilimi dhe si dhurohet uji i trëndafilit në familje.</p><ul><li style=\"margin:9px 0\"><a target=\"_blank\" rel=\"noopener noreferrer\" href=\"https://ich.unesco.org/en/RL/cultural-practices-related-to-taif-roses-02089?RL=02089\">UNESCO · Taif</a></li></ul>", "balad": "<p>Tregu El-Beled dallon nga Ukazi. Këtu flasim për qendrën urbane me ndërtesa guri që vazhdon të përdoret për tregti. Për delegacionin e Thekifit shih kapitullin përkatës në Sirën e Ibn Hishamit.</p><ul><li style=\"margin:9px 0\"><a target=\"_blank\" rel=\"noopener noreferrer\" href=\"https://www.spa.gov.sa/en/N2357729\">Agjencia Saudite e Lajmeve</a></li></ul>", "okaz": "<p>Ibn Abbasi përmend tri tregje dhe pyetjen për tregtinë në sezonin e Haxhit. Dallo tregun historik nga festivalet kulturore që organizohen në kohët tona.</p><ul><li style=\"margin:9px 0\"><a target=\"_blank\" rel=\"noopener noreferrer\" href=\"https://sunnah.com/bukhari:2098\">Buhariu 2098</a></li><li style=\"margin:9px 0\"><a target=\"_blank\" rel=\"noopener noreferrer\" href=\"https://quran.com/2/198\">Kurani 2:198</a></li><li style=\"margin:9px 0\"><a target=\"_blank\" rel=\"noopener noreferrer\" href=\"https://saudipedia.com/en/souk-okaz\">Saudipedia</a></li></ul>", "kalada": "<p>Fshati ndodhet në zonën e Benu Sa’dit, në luginën Es-Sejajil. Ndërtesat e gurit lidhen me njëra-tjetrën mbi kodër. Këtu shpjegojmë trashëgiminë e banimit në male.</p><ul><li style=\"margin:9px 0\"><a target=\"_blank\" rel=\"noopener noreferrer\" href=\"https://saudipedia.com/%D9%82%D8%B1%D9%8A%D8%A9-%D8%A7%D9%84%D9%83%D9%84%D8%A7%D8%AF%D8%A7-%D8%A7%D9%84%D8%AA%D8%B1%D8%A7%D8%AB%D9%8A%D8%A9\">Saudipedia</a></li></ul>"};
  if(lang==='sq' && references[current.id]){
@@ -137,5 +167,14 @@ function nice(k){return k<1?Math.round(k*1000)+" m":k.toFixed(1)+" km"}
 function gps(){let s=document.getElementById("gpsStatus");if(!navigator.geolocation){s.textContent="GPS nuk mbështetet.";return}s.textContent="Duke gjetur lokacionin...";navigator.geolocation.getCurrentPosition(pos=>{userPos={lat:pos.coords.latitude,lng:pos.coords.longitude};let p=[...places].sort((a,b)=>hav(userPos.lat,userPos.lng,a.lat,a.lng)-hav(userPos.lat,userPos.lng,b.lat,b.lng))[0];s.innerHTML=`Më afër: <b>${p.title[lang]}</b> • ${nice(hav(userPos.lat,userPos.lng,p.lat,p.lng))}`;renderCards()},()=>s.textContent="Lejo Location/GPS për këtë faqe.",{enableHighAccuracy:true,timeout:12000})}
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeModal()});
 renderCards();
-</script><a class='netlifyBack' href='/'>⌂ Ballina</a>
-<nav aria-label="Ndihmë gjatë Umres" style="padding:18px;text-align:center;background:#06281e"><a style="color:#edcc77;margin:10px" href="komunikim.html">Komunikim arabisht–shqip</a> <a style="color:#edcc77;margin:10px" href="dua-dhiker.html">Dua për tavaf dhe saji</a></nav></body></html>
+// Open the exact visit linked by the PDF while keeping the other page anchors usable.
+function openLinkedVisit() {
+  const match = /^#vizita-([a-z0-9'-]+)$/.exec(location.hash);
+  if (!match) return;
+  const place = places.find(item => item.id === match[1]);
+  if (place) openPlace(place.id, 'sq');
+}
+window.addEventListener('hashchange', openLinkedVisit);
+openLinkedVisit();
+</script><a class='netlifyBack' href='index.html'>⌂ Ballina</a>
+<nav aria-label="Ndihmë gjatë Umres" style="padding:18px;text-align:center;background:#06281e"><a href='komunikim.html' style='color:#edcc77;margin:10px'>Komunikim arabisht–shqip</a> <a href='dua-dhiker.html' style='color:#edcc77;margin:10px'>Dua për tavaf dhe saji</a></nav></body></html>
